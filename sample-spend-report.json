@@ -1,0 +1,155 @@
+{
+  "_comment": "Sample cloud spend report - feed this to Daryl. He has questions.",
+  "report_period": "2026-01-01 to 2026-01-31",
+  "total_spend": 284917.43,
+  "prior_period_spend": 231402.11,
+  "budget": 240000.00,
+  "currency": "USD",
+
+  "spend_by_service": [
+    { "service": "Amazon EC2", "spend": 118432.10, "prior_period": 89201.40, "pct_of_total": 41.6 },
+    { "service": "Amazon RDS", "spend": 44821.00, "prior_period": 43100.00, "pct_of_total": 15.7 },
+    { "service": "Amazon S3", "spend": 31204.88, "prior_period": 28440.00, "pct_of_total": 11.0 },
+    { "service": "Data Transfer", "spend": 29847.00, "prior_period": 24100.00, "pct_of_total": 10.5 },
+    { "service": "NAT Gateway", "spend": 24109.45, "prior_period": 18200.00, "pct_of_total": 8.5 },
+    { "service": "AWS Lambda", "spend": 12301.00, "prior_period": 11800.00, "pct_of_total": 4.3 },
+    { "service": "Amazon EKS", "spend": 9840.00, "prior_period": 9100.00, "pct_of_total": 3.5 },
+    { "service": "Other", "spend": 14362.00, "prior_period": 7461.00, "pct_of_total": 5.0 }
+  ],
+
+  "spend_by_team": [
+    {
+      "team": "Platform Engineering",
+      "owner": "alice.morgan@company.com",
+      "spend": 94200.00,
+      "budget": 75000.00,
+      "variance": 19200.00,
+      "variance_pct": 25.6,
+      "ri_coverage_pct": 28,
+      "notable_waste": [
+        "14 EC2 instances with <5% average CPU over 30 days",
+        "NAT Gateway processing 2.1TB of S3 traffic (could use Gateway Endpoint)",
+        "3 unattached EBS volumes totaling 2TB - orphaned since November"
+      ]
+    },
+    {
+      "team": "Data Science",
+      "owner": "bob.chen@company.com",
+      "spend": 61400.00,
+      "budget": 50000.00,
+      "variance": 11400.00,
+      "variance_pct": 22.8,
+      "ri_coverage_pct": 0,
+      "notable_waste": [
+        "6 GPU instances (p3.8xlarge) running 24/7, utilized <10% of the time",
+        "40TB in S3 Standard - last accessed >1 year ago for 38TB of it",
+        "Dev Jupyter environment running continuously since September"
+      ]
+    },
+    {
+      "team": "Backend Services",
+      "owner": "carol.diaz@company.com",
+      "spend": 48300.00,
+      "budget": 55000.00,
+      "variance": -6700.00,
+      "variance_pct": -12.2,
+      "ri_coverage_pct": 71,
+      "notable_waste": [
+        "Two idle ALBs with zero traffic for 60+ days ($32/month combined - small but noted)"
+      ]
+    },
+    {
+      "team": "Mobile / Growth",
+      "owner": "UNTAGGED",
+      "spend": 38900.00,
+      "budget": "UNKNOWN",
+      "variance": "UNKNOWN",
+      "variance_pct": "UNKNOWN",
+      "ri_coverage_pct": 0,
+      "notable_waste": [
+        "47 resources with no owner tag, no cost-center tag, no environment tag",
+        "Daryl has a list of suspects",
+        "Daryl is working through the list"
+      ]
+    },
+    {
+      "team": "DevOps / SRE",
+      "owner": "dev-ops-team@company.com",
+      "spend": 42117.43,
+      "budget": 40000.00,
+      "variance": 2117.43,
+      "variance_pct": 5.3,
+      "ri_coverage_pct": 55,
+      "notable_waste": [
+        "847 EBS snapshots - retention policy says 30 days - oldest snapshot is 14 months old",
+        "Cross-AZ data transfer from a service that could be co-located: ~$8,200/month"
+      ]
+    }
+  ],
+
+  "savings_opportunities": [
+    {
+      "category": "Rightsizing (EC2)",
+      "monthly_savings_estimate": 18400,
+      "effort": "Low",
+      "owner": "Platform Engineering",
+      "detail": "14 instances running at <5% CPU. Recommend downsizing or terminating after confirmation with owners."
+    },
+    {
+      "category": "Reserved Instances / Savings Plans",
+      "monthly_savings_estimate": 22100,
+      "effort": "Low",
+      "owner": "FinOps / Finance",
+      "detail": "RI coverage at 34% company-wide. Baseline workloads clearly eligible. On-demand premium last month: ~$22k."
+    },
+    {
+      "category": "NAT Gateway - S3 Gateway Endpoint",
+      "monthly_savings_estimate": 9400,
+      "effort": "Low",
+      "owner": "Platform Engineering / DevOps",
+      "detail": "S3 traffic routing through NAT Gateway. Gateway Endpoints are free. This is the most embarrassing line item on the report."
+    },
+    {
+      "category": "S3 Storage Tiering",
+      "monthly_savings_estimate": 7800,
+      "effort": "Low",
+      "owner": "Data Science",
+      "detail": "38TB of infrequently accessed data in S3 Standard. S3 Intelligent-Tiering or Glacier would reduce this cost by ~65%."
+    },
+    {
+      "category": "GPU Instance Scheduling",
+      "monthly_savings_estimate": 31200,
+      "effort": "Medium",
+      "owner": "Data Science",
+      "detail": "p3.8xlarge instances at <10% utilization running 24/7. Scheduled stop/start or spot instances for batch workloads would save ~$31k/month."
+    },
+    {
+      "category": "EBS Snapshot Cleanup",
+      "monthly_savings_estimate": 1840,
+      "effort": "Low",
+      "owner": "DevOps / SRE",
+      "detail": "847 snapshots vs. 30-day retention policy. Automated lifecycle policy enforcement needed immediately. Cost small; the principle is not."
+    },
+    {
+      "category": "Orphaned Resources",
+      "monthly_savings_estimate": 2200,
+      "effort": "Low",
+      "owner": "Platform Engineering",
+      "detail": "Unattached EBS volumes, idle load balancers, stopped instances with persistent storage. These are not doing anything. They are billing you for not doing anything."
+    },
+    {
+      "category": "Tagging Enforcement",
+      "monthly_savings_estimate": 0,
+      "effort": "Medium",
+      "owner": "All Teams",
+      "detail": "$38,900 in spend is currently unattributable. The savings are not zero - the savings are unknowable, which is worse. Tag your resources or Daryl will attribute them to you personally."
+    }
+  ],
+
+  "total_monthly_savings_opportunity": 92940,
+  "total_annual_savings_opportunity": 1115280,
+
+  "commitments_outstanding": [],
+
+  "daryl_notes": "The NAT Gateway line is $24,109. The fix for $9,400 of it takes one engineer approximately 45 minutes. This has been known for at least three months. Daryl is aware of this timeline."
+}
