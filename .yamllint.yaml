@@ -1,0 +1,9 @@
+# yamllint config for agent instruction YAML files.
+# Daryl's instructions are long. That is intentional.
+extends: default
+
+rules:
+  line-length: disable       # Instruction prose is exempt. Daryl has a lot to say.
+  document-start: disable    # The shebang line serves this purpose.
+  comments:
+    min-spaces-from-content: 1
