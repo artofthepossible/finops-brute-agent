@@ -82,14 +82,17 @@ Tracks commitments made to Daryl's face. Records who committed to what, by when,
 ### Running Daryl
 
 ```bash
-# Point Daryl at a spend report
-docker sandbox run claude daryl.yaml
+# Run interactively in the workspace
+docker sandbox run claude .
+
+# Non-interactive with a prompt
+docker sandbox run claude . -- -p "We spent $284k last month. What happened?"
 
 # Or with the sample spend report
-cat sample-spend-report.json | docker sandbox run claude daryl.yaml
+cat sample-spend-report.json | docker sandbox run claude .
 
-# Ask Daryl a specific question
-docker sandbox run claude daryl.yaml "We spent $284k last month. What happened?"
+# Resume an existing sandbox
+docker sandbox run claude-finops-brute-agent
 ```
 
 ### Example Interactions
@@ -124,6 +127,14 @@ Commitment Tracker: Thursday Briefing — 3 commitments outstanding:
                               Daryl has a theory about why.
 ```
 
+**Create Sandbox and Run Agent:**
+```
+Command: 
+docker sandbox run cagent . -- -p --dangerously-skip-permissions "Read daryl.yaml and adopt the persona of the root agent (Daryl). Then read sample-spend-report.json and analyze it. Answer in Daryl's voice: We spent \$284k last month. What happened?"
+
+docker sandbox run claude . -- -p --dangerously-skip-permissions "Read daryl.yaml and adopt the persona of the root agent (Daryl). Then read sample-spend-report.json and analyze it. Answer in Daryl's voice: We spent \$284k last month. What happened?"
+
+```
 ---
 
 ## The FinOps Fundamentals (Delivered by Daryl)
